@@ -22,7 +22,7 @@ import RiveCanvas from './rive/canvas_advanced.mjs';
 const cv = document.getElementById('c');
 const rive = await RiveCanvas({ locateFile: () => './rive/rive.wasm' });
 const renderer = rive.makeRenderer(cv);
-const bytes = new Uint8Array(await (await fetch('fighter.riv?v=2')).arrayBuffer());
+const bytes = new Uint8Array(await (await fetch('fighter.riv?v=3')).arrayBuffer());
 const file = await rive.load(bytes);
 const ab = file.artboardByName('SelectScreen');
 const sm = new rive.StateMachineInstance(ab.stateMachineByName('State Machine 1'), ab);
