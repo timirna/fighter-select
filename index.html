@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose your fighter · interactive Rive game UI</title>
+<meta name="description" content="An interactive character-select screen built in Rive. Hover a fighter to see it react, click to open its lobby.">
+<style>
+  html,body{margin:0;height:100%;background:#07051a;color:#fff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  main{height:100%;display:grid;place-items:center}
+  canvas{display:block;width:min(100vw,calc(100vh * 2103 / 1100));height:auto;aspect-ratio:2103/1100;touch-action:none}
+  #hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);white-space:nowrap;transition:opacity .6s}
+  #load{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.08em;font-size:12px;color:#b9a8ff}
+</style>
+</head>
+<body>
+<main><canvas id="c" width="2103" height="1100" aria-label="Interactive character select screen"></canvas></main>
+<div id="load">LOADING…</div>
+<div id="hint">Hover a fighter · click to pick · built in Rive</div>
+<script type="module">
+import RiveCanvas from './rive/canvas_advanced.mjs';
+const cv = document.getElementById('c');
+const rive = await RiveCanvas({ locateFile: () => './rive/rive.wasm' });
+const renderer = rive.makeRenderer(cv);
+const bytes = new Uint8Array(await (await fetch('fighter.riv')).arrayBuffer());
+const file = await rive.load(bytes);
+const ab = file.artboardByName('SelectScreen');
+const sm = new rive.StateMachineInstance(ab.stateMachineByName('State Machine 1'), ab);
+try { const vmi = file.defaultArtboardViewModel(ab).defaultInstance(); sm.bindViewModelInstance(vmi); } catch (e) {}
+document.getElementById('load').remove();
+
+const W = cv.width, H = cv.height;
+const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+const hint = document.getElementById('hint');
+cv.addEventListener('pointermove', e => sm.pointerMove(...pos(e), 1));
+cv.addEventListener('pointerdown', e => { sm.pointerDown(...pos(e), 1); hint.style.opacity = 0; });
+cv.addEventListener('pointerup',   e => sm.pointerUp(...pos(e), 1));
+cv.addEventListener('pointerleave',e => sm.pointerMove(-1, -1, 1));
+
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  sm.advanceAndApply(dt);
+  renderer.clear(); renderer.save();
+  renderer.align(rive.Fit.contain, rive.Alignment.center, { minX: 0, minY: 0, maxX: W, maxY: H }, ab.bounds);
+  ab.draw(renderer); renderer.restore(); renderer.flush();
+  rive.resolveAnimationFrame && rive.resolveAnimationFrame();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
