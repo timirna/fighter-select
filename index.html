@@ -8,10 +8,12 @@
 <style>
   html,body{margin:0;height:100%;background:#01052a radial-gradient(ellipse at 50% 50%,#02063a 0%,#01052a 60%);color:#fff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
   main{height:100%;display:grid;place-items:center}
-  canvas{display:block;width:min(46vw,calc(46vh * 2103 / 1100));height:auto;aspect-ratio:2103/1100;touch-action:none}
+  canvas{display:block;width:min(46vw,calc(46vh * 2103 / 1100));height:auto;aspect-ratio:2103/1100;touch-action:none;
+    --edge:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 94%,transparent);
+    -webkit-mask-image:var(--edge);-webkit-mask-composite:source-in;mask-image:var(--edge);mask-composite:intersect}
   #hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);white-space:nowrap;transition:opacity .6s}
   /* top bar */
-  .nav{position:fixed;z-index:5;top:16px;left:50%;transform:translateX(-50%);width:min(1240px,calc(100vw - 32px));box-sizing:border-box;height:68px;padding:0 14px 0 22px;display:flex;align-items:center;gap:24px;border-radius:16px;background:linear-gradient(90deg,rgba(6,6,30,.92),rgba(14,6,40,.92));border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 40px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+  .nav{position:fixed;z-index:5;top:16px;left:50%;transform:translateX(-50%);width:min(1240px,calc(100vw - 32px));box-sizing:border-box;height:68px;padding:0 14px 0 22px;display:flex;align-items:center;gap:24px;background:transparent}
   .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:italic 800 20px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;white-space:nowrap}
   .brand svg{width:32px;height:32px;flex:none}
   .brand b{color:#ff4fd8;font-weight:800}
@@ -20,16 +22,30 @@
   .links a:hover{color:#fff;background:rgba(255,255,255,.06)}
   .links a[aria-current]{color:#fff}
   .links a[aria-current]::after{content:"";position:absolute;left:16px;right:16px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#a259ff,#d16bff);box-shadow:0 0 10px #a259ff}
-  .sep{width:1px;height:28px;background:rgba(255,255,255,.14);flex:none}
+  .sep{display:none}
   .icon-btn{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
   .icon-btn:hover{background:rgba(255,255,255,.08)}
   .icon-btn svg{width:22px;height:22px}
   #menu{display:none}
+  /* floating stones on the sides */
+  .stones{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .stone{position:absolute;filter:drop-shadow(0 0 18px rgba(70,110,255,.35))}
+  .stone svg{display:block;width:100%;height:auto}
+  .s1{left:4vw;top:34vh;width:clamp(120px,15vw,280px);animation:bob 7s ease-in-out infinite}
+  .s2{left:16vw;top:62vh;width:clamp(60px,6vw,120px);animation:bob 5.5s ease-in-out -2s infinite}
+  .s3{right:4vw;top:30vh;width:clamp(130px,16vw,300px);animation:bob 8s ease-in-out -3s infinite}
+  .s4{right:17vw;top:64vh;width:clamp(55px,5.5vw,110px);animation:bob 6s ease-in-out -1s infinite}
+  .glow{position:absolute;width:30vw;height:18vh;border-radius:50%;background:radial-gradient(closest-side,rgba(120,60,255,.28),transparent);filter:blur(10px)}
+  .g1{left:-4vw;top:58vh} .g2{right:-4vw;top:56vh}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+  @media (prefers-reduced-motion:reduce){.stone{animation:none}}
+  @media (max-width:760px){.stones{display:none}}
+  main{position:relative;z-index:1}
   @media (max-width:760px){
     .nav{height:60px;gap:12px}
     .links{display:none;position:absolute;top:68px;right:0;flex-direction:column;align-items:stretch;min-width:200px;padding:8px;border-radius:14px;background:rgba(8,6,32,.96);border:1px solid rgba(255,255,255,.08)}
     .nav.open .links{display:flex}
-    .sep{margin-left:auto}
+    #snd{margin-left:auto}
     #menu{display:grid}
   }
   #snd svg{width:20px;height:20px}
@@ -39,6 +55,36 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="rockA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2370"/><stop offset="1" stop-color="#0b0930"/></linearGradient>
+    <linearGradient id="rockB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2f8f"/><stop offset="1" stop-color="#140f48"/></linearGradient>
+    <linearGradient id="rim" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb2ff"/><stop offset=".5" stop-color="#5a6bff" stop-opacity=".7"/><stop offset="1" stop-color="#5a6bff" stop-opacity="0"/></linearGradient>
+    <symbol id="rock1" viewBox="0 0 200 150">
+      <path d="M20 120 40 52 92 18 150 30 186 86 170 132 96 146z" fill="url(#rockA)"/>
+      <path d="M40 52 92 18 108 70 64 96z" fill="#2c2575"/>
+      <path d="M92 18 150 30 186 86 108 70z" fill="url(#rockB)"/>
+      <path d="M108 70 186 86 170 132 118 120z" fill="#120e40"/>
+      <path d="M64 96 108 70 118 120 96 146 20 120z" fill="#0d0a34"/>
+      <path d="M92 18 150 30 186 86 170 132" fill="none" stroke="url(#rim)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="rock2" viewBox="0 0 200 160">
+      <path d="M14 140 30 70 70 30 128 14 176 50 190 118 150 152 64 156z" fill="url(#rockA)"/>
+      <path d="M70 30 128 14 120 74 52 92z" fill="url(#rockB)"/>
+      <path d="M128 14 176 50 190 118 120 74z" fill="#251f68"/>
+      <path d="M30 70 70 30 52 92 14 140z" fill="#17124c"/>
+      <path d="M52 92 120 74 190 118 150 152 64 156 14 140z" fill="#0c0932"/>
+      <path d="M70 30 128 14 176 50 190 118" fill="none" stroke="url(#rim)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="stones" aria-hidden="true">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="stone s1"><svg viewBox="0 0 200 160"><use href="#rock2"/></svg></div>
+  <div class="stone s2"><svg viewBox="0 0 200 150"><use href="#rock1"/></svg></div>
+  <div class="stone s3" style="transform-origin:center"><svg viewBox="0 0 200 150" style="transform:scaleX(-1)"><use href="#rock1"/></svg></div>
+  <div class="stone s4"><svg viewBox="0 0 200 160" style="transform:scaleX(-1)"><use href="#rock2"/></svg></div>
+</div>
 <main><canvas id="c" width="2103" height="1100" aria-label="Interactive character select screen"></canvas></main>
 <div id="load">LOADING…</div>
 <div id="hint">Hover a fighter · click to pick · built in Rive</div>
@@ -66,7 +112,7 @@ import RiveCanvas from './rive/canvas_advanced.mjs';
 const cv = document.getElementById('c');
 const rive = await RiveCanvas({ locateFile: () => './rive/rive.wasm' });
 const renderer = rive.makeRenderer(cv);
-const bytes = new Uint8Array(await (await fetch('fighter.riv?v=4')).arrayBuffer());
+const bytes = new Uint8Array(await (await fetch('fighter.riv?v=5')).arrayBuffer());
 const file = await rive.load(bytes);
 const ab = file.artboardByName('SelectScreen');
 const sm = new rive.StateMachineInstance(ab.stateMachineByName('State Machine 1'), ab);
