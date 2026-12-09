@@ -8,8 +8,33 @@
 <style>
   html,body{margin:0;height:100%;background:#01052a radial-gradient(ellipse at 50% 50%,#02063a 0%,#01052a 60%);color:#fff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
   main{height:100%;display:grid;place-items:center}
-  canvas{display:block;width:min(72vw,calc(72vh * 2103 / 1100));height:auto;aspect-ratio:2103/1100;touch-action:none}
+  canvas{display:block;width:min(46vw,calc(46vh * 2103 / 1100));height:auto;aspect-ratio:2103/1100;touch-action:none}
   #hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);white-space:nowrap;transition:opacity .6s}
+  /* top bar */
+  .nav{position:fixed;z-index:5;top:16px;left:50%;transform:translateX(-50%);width:min(1240px,calc(100vw - 32px));box-sizing:border-box;height:68px;padding:0 14px 0 22px;display:flex;align-items:center;gap:24px;border-radius:16px;background:linear-gradient(90deg,rgba(6,6,30,.92),rgba(14,6,40,.92));border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 40px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:italic 800 20px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;white-space:nowrap}
+  .brand svg{width:32px;height:32px;flex:none}
+  .brand b{color:#ff4fd8;font-weight:800}
+  .links{display:flex;align-items:center;gap:8px;margin-left:auto;list-style:none;padding:0;margin-top:0;margin-bottom:0}
+  .links a{position:relative;display:block;padding:10px 16px;color:rgba(255,255,255,.82);text-decoration:none;font-size:15px;font-weight:500;border-radius:10px;transition:color .2s,background .2s}
+  .links a:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .links a[aria-current]{color:#fff}
+  .links a[aria-current]::after{content:"";position:absolute;left:16px;right:16px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#a259ff,#d16bff);box-shadow:0 0 10px #a259ff}
+  .sep{width:1px;height:28px;background:rgba(255,255,255,.14);flex:none}
+  .icon-btn{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+  .icon-btn:hover{background:rgba(255,255,255,.08)}
+  .icon-btn svg{width:22px;height:22px}
+  #menu{display:none}
+  @media (max-width:760px){
+    .nav{height:60px;gap:12px}
+    .links{display:none;position:absolute;top:68px;right:0;flex-direction:column;align-items:stretch;min-width:200px;padding:8px;border-radius:14px;background:rgba(8,6,32,.96);border:1px solid rgba(255,255,255,.08)}
+    .nav.open .links{display:flex}
+    .sep{margin-left:auto}
+    #menu{display:grid}
+  }
+  #snd svg{width:20px;height:20px}
+  #snd .off{display:none}
+  #snd.muted .on{display:none} #snd.muted .off{display:block}
   #load{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.08em;font-size:12px;color:#b9a8ff}
 </style>
 </head>
@@ -17,6 +42,25 @@
 <main><canvas id="c" width="2103" height="1100" aria-label="Interactive character select screen"></canvas></main>
 <div id="load">LOADING…</div>
 <div id="hint">Hover a fighter · click to pick · built in Rive</div>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="./" aria-label="FighterLab home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#7b3cff"/></linearGradient></defs><path d="M16 1.5 29 9v14L16 30.5 3 23V9z" fill="url(#lg)"/><path d="M18.5 6 10 18h5l-2 8 9-12.5h-5.2z" fill="#fff"/></svg>
+    <span>FIGHTER<b>LAB</b></span>
+  </a>
+  <ul class="links">
+    <li><a href="./" aria-current="page">Home</a></li>
+    <li><a href="https://timirna.github.io/#work">Work</a></li>
+    <li><a href="https://timirna.github.io/#approach">About</a></li>
+    <li><a href="https://timirna.github.io/#contact">Contact</a></li>
+  </ul>
+  <span class="sep" aria-hidden="true"></span>
+  <button id="snd" class="icon-btn" aria-label="Mute sound" title="Sound on/off"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg></button>
+  <button id="menu" class="icon-btn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</nav>
+<script>
+  const nav = document.querySelector('.nav'), mb = document.getElementById('menu');
+  mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
+</script>
 <script type="module">
 import RiveCanvas from './rive/canvas_advanced.mjs';
 const cv = document.getElementById('c');
@@ -26,21 +70,71 @@ const bytes = new Uint8Array(await (await fetch('fighter.riv?v=4')).arrayBuffer(
 const file = await rive.load(bytes);
 const ab = file.artboardByName('SelectScreen');
 const sm = new rive.StateMachineInstance(ab.stateMachineByName('State Machine 1'), ab);
-try { const vmi = file.defaultArtboardViewModel(ab).defaultInstance(); sm.bindViewModelInstance(vmi); } catch (e) {}
+let vmi = null;
+try { vmi = file.defaultArtboardViewModel(ab).defaultInstance(); sm.bindViewModelInstance(vmi); } catch (e) {}
 document.getElementById('load').remove();
+
+// ---- sound: real UI recordings, played through Web Audio on Rive state changes ----
+const ac = new (window.AudioContext || window.webkitAudioContext)();
+const master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
+const SFX = { hover_fighter: 0.55, hover_button: 0.4, press: 0.8, select: 0.9, launch: 0.9 };
+const buf = {};
+await Promise.all(Object.keys(SFX).map(async k => {
+  try { buf[k] = await ac.decodeAudioData(await (await fetch(`sfx/${k}.mp3`)).arrayBuffer()); } catch (e) {}
+}));
+let muted = localStorage.getItem('fs-muted') === '1';
+const sndBtn = document.getElementById('snd');
+const paintBtn = () => { sndBtn.classList.toggle('muted', muted); sndBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound'); };
+paintBtn();
+sndBtn.addEventListener('click', () => { muted = !muted; localStorage.setItem('fs-muted', muted ? '1' : '0'); paintBtn(); ac.resume(); });
+const unlock = () => ac.state !== 'running' && ac.resume();
+addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+const lastPlay = {}; let playCount = 0;
+function play(k) {
+  if (muted || !buf[k] || ac.state !== 'running') return;
+  const now = ac.currentTime;
+  if (now - (lastPlay[k] || 0) < 0.06) return; lastPlay[k] = now;
+  playCount++;
+  if (location.hash === '#debug') (window.sfxLog ||= []).push(k);
+  const s = ac.createBufferSource(); s.buffer = buf[k];
+  s.playbackRate.value = 0.97 + Math.random() * 0.06;          // tiny variation so repeats don't sound like a loop
+  const g = ac.createGain(); g.gain.value = SFX[k];
+  s.connect(g).connect(master); s.start();
+}
+const B = n => { try { return vmi.boolean(n); } catch (e) { return null; } };
+const N = n => { try { return vmi.number(n); } catch (e) { return null; } };
+const watch = [
+  ['hoverRooster', 'hover_fighter'], ['hoverMouse', 'hover_fighter'], ['hoverSnake', 'hover_fighter'],
+  ['hoverChoose', 'hover_button'], ['hoverPlay', 'hover_button'],
+  ['pressChoose', 'press'], ['pressPlay', 'launch'],
+].map(([n, k]) => ({ p: B(n), k, v: false })).filter(w => w.p);
+const selP = N('selected'); let selV = selP ? selP.value : 0;
+function sounds() {
+  for (const w of watch) { const v = w.p.value; if (v && !w.v) play(w.k); w.v = v; }
+  if (selP) { const v = selP.value; if (v !== selV) { if (v) play('select'); selV = v; } }
+}
 
 const W = cv.width, H = cv.height;
 const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 const hint = document.getElementById('hint');
 cv.addEventListener('pointermove', e => sm.pointerMove(...pos(e), 1));
-cv.addEventListener('pointerdown', e => { sm.pointerDown(...pos(e), 1); hint.style.opacity = 0; });
-cv.addEventListener('pointerup',   e => sm.pointerUp(...pos(e), 1));
+// the "Select Fighter" button and the lobby's back arrow have no view-model flag, so they are matched by position
+const inBox = ([x, y], [x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+const PRESS_ZONES = [[870, 890, 1180, 990], [100, 100, 260, 230]];
+cv.addEventListener('pointerdown', e => {
+  const p = pos(e); sm.pointerDown(...p, 1); hint.style.opacity = 0;
+  if (!vmi) return;
+  const before = playCount; sounds();
+  if (playCount === before && PRESS_ZONES.some(z => inBox(p, z))) play('press');
+});
+cv.addEventListener('pointerup',   e => { sm.pointerUp(...pos(e), 1); if (vmi) sounds(); });
 cv.addEventListener('pointerleave',e => sm.pointerMove(-1, -1, 1));
 
 let last = performance.now();
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000); last = t;
   sm.advanceAndApply(dt);
+  if (vmi) sounds();
   renderer.clear(); renderer.save();
   renderer.align(rive.Fit.contain, rive.Alignment.center, { minX: 0, minY: 0, maxX: W, maxY: H }, ab.bounds);
   ab.draw(renderer); renderer.restore(); renderer.flush();
